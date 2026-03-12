@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Hand Detection App</title>
+</head>
+
+<body>
+
+<h2>MediaPipe Hand Detection</h2>
+
+<video id="video" width="400" autoplay></video>
+<br><br>
+
+<button onclick="capture()">Detect Hand</button>
+
+<p id="result"></p>
+
+<script>
+
+const video = document.getElementById("video")
+
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=>{
+    video.srcObject = stream
+})
+
+function capture(){
+
+    const canvas = document.createElement("canvas")
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+
+    const ctx = canvas.getContext("2d")
+    ctx.drawImage(video,0,0)
+
+    canvas.toBlob(blob => {
+
+        const formData = new FormData()
+        formData.append("file", blob, "frame.jpg")
+
+        fetch("http://127.0.0.1:8000/detect",{
+            method:"POST",
+            body:formData
+        })
+        .then(res=>res.json())
+        .then(data=>{
+            document.getElementById("result").innerText = data.prediction
+        })
+
+    })
+
+}
+
+</script>
+
+</body>
+</html>
